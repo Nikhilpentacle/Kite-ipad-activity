@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sequence Hotspot Video</title>
+
+<style>
+html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden;}
+#wrap{position:fixed;inset:0;}
+video{width:100%;height:100%;object-fit:cover;}
+
+/* Hotspots */
+.hotspot{
+    position:absolute;
+    z-index:10;
+}
+#spot1{left:10%;top:60%;width:20%;height:20%;background-color: red;}
+#spot2{right:12%;top:35%;width:20%;height:20%;background-color: red;}
+</style>
+</head>
+
+<body>
+
+<div id="wrap">
+    <video id="v" muted preload="auto" playsinline webkit-playsinline>
+        <source src="./Toothmin Video V8.mp4" type="video/mp4">
+    </video>
+
+    <div id="spot1" class="hotspot"></div>
+    <div id="spot2" class="hotspot"></div>
+</div>
+
+<script>
+const v = document.getElementById("v");
+const left = document.getElementById("spot1");
+const right = document.getElementById("spot2");
+
+let unlocked=false;
+let step=0;   // 0=waiting left, 1=waiting right
+
+// Unlock autoplay
+function unlock(){
+    if(!unlocked){
+        v.muted=true;
+        v.play().then(()=>{v.pause();v.currentTime=0;});
+        unlocked=true;
+    }
+}
+document.body.addEventListener("touchstart",unlock,{once:true});
+document.body.addEventListener("mousedown",unlock,{once:true});
+
+function playVideo(){
+    v.muted=false;
+    v.currentTime = 0; 
+    v.play(); 
+}
+
+// Sequence logic
+function tapLeft(){
+    if(step===0){
+        step=1;  // correct first step
+    } else {
+        step=0;  // wrong order reset
+    }
+}
+
+function tapRight(){
+    if(step===1){
+        playVideo();   // success
+        step=0;
+    } else {
+        step=0;       // wrong order reset
+    }
+}
+
+// Desktop + iPad
+["touchstart","mousedown"].forEach(e=>{
+    left.addEventListener(e,tapLeft);
+    right.addEventListener(e,tapRight);
+});
+
+// Reset interaction when video ends
+v.addEventListener("ended",()=>{
+    step = 0;                 // require user to click again
+    v.currentTime = 0;       // rewind to start
+});
+
+</script>
+
+</body>
+</html>
